@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DidoVids - Watch, Share & Discover</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1e1e1e;
+            --bg-hover: #2c2c2c;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent-color: #ff2a5f;
+            --accent-hover: #e01e4f;
+            --border-color: #333333;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f2f2f2;
+            --bg-hover: #e5e5e5;
+            --text-primary: #0f0f0f;
+            --text-secondary: #606060;
+            --border-color: #dddddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .logo span {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+        }
+
+        .search-bar {
+            display: flex;
+            width: 40%;
+            max-width: 500px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-right: none;
+            border-radius: 20px 0 0 20px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 0 20px 20px 0;
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            flex: 1;
+        }
+
+        aside {
+            width: 220px;
+            padding: 16px 12px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        aside.collapsed {
+            display: none;
+        }
+
+        .nav-item {
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--bg-secondary);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px 24px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .pill {
+            padding: 8px 16px;
+            border-radius: 8px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .pill.active, .pill:hover {
+            background-color: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .video-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #222;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-first {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .video-details h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .video-details p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Video Player Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .player-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: black;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .modal-actions {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Two-Sided Footer */
+        footer {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 32px 24px;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-left {
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-left p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .footer-column h4 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-column a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .footer-column a:hover {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            aside { display: none; }
+            .search-bar { width: 50%; }
+            .footer-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <a class="logo" onclick="resetHome()"><span>▶</span> DidoVids</a>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search videos, creators..." onkeyup="filterVideos()">
+            <button onclick="filterVideos()">🔍</button>
+        </div>
+
+        <div class="user-actions">
+            <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+            <button class="btn btn-primary" onclick="alert('Upload modal ready!')">+ Upload</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside id="sidebar">
+            <a class="nav-item active" onclick="filterCategory('All', this)">🏠 Home</a>
+            <a class="nav-item" onclick="filterCategory('Trending', this)">🔥 Trending</a>
+            <a class="nav-item" onclick="filterCategory('Gaming', this)">🎮 Gaming</a>
+            <a class="nav-item" onclick="filterCategory('Music', this)">🎵 Music</a>
+            <a class="nav-item" onclick="filterCategory('Tech', this)">💻 Tech</a>
+            <hr style="border-color: var(--border-color); margin: 8px 0;">
+            <a class="nav-item" onclick="openVideoById(1)">🏆 First Video (?id=1)</a>
+        </aside>
+
+        <main>
+            <div class="categories">
+                <button class="pill active" onclick="filterCategory('All', this)">All</button>
+                <button class="pill" onclick="filterCategory('Tech', this)">Tech & Coding</button>
+                <button class="pill" onclick="filterCategory('Gaming', this)">Gaming</button>
+                <button class="pill" onclick="filterCategory('Music', this)">Music</button>
+                <button class="pill" onclick="filterCategory('Nature', this)">Nature</button>
+            </div>
+
+            <div class="video-grid" id="videoGrid"></div>
+        </main>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modalTitle" style="display: inline;">Video Title</h3>
+                    <span id="modalIdBadge" style="margin-left: 10px; font-size: 0.8rem; color: var(--accent-color); font-weight: bold;"></span>
+                </div>
+                <button class="close-modal" onclick="closeModal()">✕</button>
+            </div>
+            <div class="player-wrapper">
+                <video id="videoPlayer" controls>
+                    <source src="https://googleapis.com" type="video/mp4">
+                    Your browser does not support HTML5 video.
+                </video>
+            </div>
+            <div class="modal-actions">
+                <div>
+                    <strong id="modalCreator">Creator Name</strong> • <span id="modalViews" style="color: var(--text-secondary);">10K views</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" id="likeBtn" onclick="toggleLike()">👍 Like (<span id="likeCount">124</span>)</button>
+                    <button class="btn" id="shareBtn" onclick="copyShareLink()">🔗 Copy Link</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-Sided Footer (No Socials) -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <a class="logo" onclick="resetHome()"><span>▶</span> DidoVids</a>
+                <p>Your premier destination to stream, upload, and discover creative videos from independent creators around the globe.</p>
+                <span class="copyright">© 2026 DidoVids Media Inc. All rights reserved.</span>
+            </div>
+
+            <div class="footer-right">
+                <div class="footer-column">
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="?id=1" onclick="event.preventDefault(); openVideoById(1);">First Video Ever (#1)</a></li>
+                        <li><a href="#">Creator Studio</a></li>
+                        <li><a href="#">Trending</a></li>
+                        <li><a href="#">Mobile Apps</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Support & Legal</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Community Guidelines</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const videos = [
+            {
+                id: 1,
+                title: "Me at the DidoVids Launch (First Video Ever!)",
+                creator: "DidoFounder",
+                avatar: "D",
+                views: "4.8M views • First Upload",
+                duration: "0:19",
+                category: "Tech",
+                isFirst: true,
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            },
+            {
+                id: 2,
+                title: "Exploring the Rugged Coastline of Newfoundland",
+                creator: "AtlanticWanderer",
+                avatar: "A",
+                views: "89K views • 1 week ago",
+                duration: "18:45",
+                category: "Nature",
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            },
+            {
+                id: 3,
+                title: "Midnight Lo-Fi Beats to Study & Relax To",
+                creator: "DidoBeats",
+                avatar: "D",
+                views: "1.2M views • 3 weeks ago",
+                duration: "1:00:00",
+                category: "Music",
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            },
+            {
+                id: 4,
+                title: "Top 10 Upcoming Indie Games You Need to Play",
+                creator: "PixelPulse",
+                avatar: "P",
+                views: "320K views • 5 days ago",
+                duration: "14:12",
+                category: "Gaming",
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            },
+            {
+                id: 5,
+                title: "2026 Smartphone Camera Blind Test!",
+                creator: "TechVault",
+                avatar: "T",
+                views: "510K views • 4 days ago",
+                duration: "12:08",
+                category: "Tech",
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            },
+            {
+                id: 6,
+                title: "Acoustic Guitar Sessions - Live in Studio",
+                creator: "StringTheory",
+                avatar: "S",
+                views: "64K views • 2 weeks ago",
+                duration: "22:30",
+                category: "Music",
+                thumbnail: "https://unsplash.com",
+                videoUrl: "https://googleapis.com"
+            }
+        ];
+
+        let currentCategory = 'All';
+        let liked = false;
+        let likes = 124;
+
+        function renderVideos(videoList) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+
+            if (videoList.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-secondary);">No videos found matching your criteria.</p>';
+                return;
+            }
+
+            videoList.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.onclick = () => openModal(video);
+
+                const firstBadge = video.isFirst ? `<span class="badge-first">#1 First Video</span>` : '';
+
+                card.innerHTML = `
+                    <div class="thumbnail-container">
+                        <img src="${video.thumbnail}" alt="${video.title}">
+                        ${firstBadge}
+                        <span class="duration">${video.duration}</span>
+                    </div>
+                    <div class="video-info">
+                        <div class="avatar">${video.avatar}</div>
+                        <div class="video-details">
+                            <h3>${video.title}</h3>
+                            <p>${video.creator}</p>
+                            <p>${video.views}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCategory(category, element) {
+            currentCategory = category;
+            document.querySelectorAll('.pill, .nav-item').forEach(el => el.classList.remove('active'));
+            if (element) element.classList.add('active');
+            filterVideos();
+        }
+
+        function filterVideos() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = videos.filter(video => {
+                const matchesCategory = currentCategory === 'All' || currentCategory === 'Trending' || video.category === currentCategory;
+                const matchesSearch = video.title.toLowerCase().includes(query) || video.creator.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+            renderVideos(filtered);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeBtn');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                btn.textContent = '☀️ Light';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.textContent = '🌙 Dark';
+            }
+        }
+
+        function openVideoById(id) {
+            const video = videos.find(v => v.id === Number(id));
+            if (video) {
+                openModal(video);
+            }
+        }
+
+        function openModal(video, updateUrl = true) {
+            document.getElementById('modalTitle').textContent = video.title;
+            document.getElementById('modalCreator').textContent = video.creator;
+            document.getElementById('modalViews').textContent = video.views;
+            document.getElementById('modalIdBadge').textContent = `(Video ID: #${video.id})`;
+            document.title = `${video.title} - DidoVids`;
+
+            if (updateUrl) {
+                const url = new URL(window.location);
+                url.searchParams.set('id', video.id);
+                window.history.pushState({ videoId: video.id }, '', url);
+            }
+
+            const modal = document.getElementById('videoModal');
+            const player = document.getElementById('videoPlayer');
+            player.src = video.videoUrl;
+            modal.style.display = 'flex';
+            player.play().catch(() => {});
+        }
+
+        function closeModal(updateUrl = true) {
+            const modal = document.getElementById('videoModal');
+            const player = document.getElementById('videoPlayer');
+            player.pause();
+            modal.style.display = 'none';
+            document.title = 'DidoVids - Watch, Share & Discover';
+
+            if (updateUrl) {
+                const url = new URL(window.location);
+                url.searchParams.delete('id');
+                window.history.pushState({}, '', url);
+            }
+        }
+
+        function resetHome() {
+            closeModal();
+            filterCategory('All', document.querySelector('.pill'));
+        }
+
+        function copyShareLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const btn = document.getElementById('shareBtn');
+                btn.textContent = '✅ Link Copied!';
+                setTimeout(() => { btn.textContent = '🔗 Copy Link'; }, 2000);
+            });
+        }
+
+        function toggleLike() {
+            const btn = document.getElementById('likeBtn');
+            liked = !liked;
+            likes += liked ? 1 : -1;
+            btn.style.backgroundColor = liked ? 'var(--accent-color)' : 'var(--bg-secondary)';
+            btn.style.color = liked ? 'white' : 'var(--text-primary)';
+            document.getElementById('likeCount').textContent = likes;
+        }
+
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (id) {
+                const video = videos.find(v => v.id === Number(id));
+                if (video) openModal(video, false);
+            } else {
+                closeModal(false);
+            }
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('videoModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        renderVideos(videos);
+        const initialParams = new URLSearchParams(window.location.search);
+        const initialVideoId = initialParams.get('id');
+        if (initialVideoId) {
+            openVideoById(initialVideoId);
+        }
+    </script>
+</body>
+</html>
