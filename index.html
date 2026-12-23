@@ -184,34 +184,10 @@
             padding: 20px 24px;
         }
 
-        .categories {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 24px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-        }
-
-        .pill {
-            padding: 8px 16px;
-            border-radius: 8px;
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        .pill.active, .pill:hover {
-            background-color: var(--text-primary);
-            color: var(--bg-primary);
-        }
-
         /* Video Grid */
         .video-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 24px;
         }
 
@@ -227,7 +203,7 @@
         .thumbnail-container {
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 4 / 3;
             background-color: #222;
             border-radius: 12px;
             overflow: hidden;
@@ -312,7 +288,7 @@
         .modal-content {
             background-color: var(--bg-secondary);
             width: 100%;
-            max-width: 900px;
+            max-width: 850px;
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -336,7 +312,8 @@
 
         .player-wrapper {
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 4 / 3;
+            max-height: 65vh;
             background: black;
         }
 
@@ -354,7 +331,14 @@
             gap: 10px;
         }
 
-        /* Two-Sided Footer */
+        .video-description {
+            padding: 0 20px 18px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Two-Sided Footer (No Socials) */
         footer {
             background-color: var(--bg-secondary);
             border-top: 1px solid var(--border-color);
@@ -443,30 +427,17 @@
 
         <div class="user-actions">
             <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
-            <button class="btn btn-primary" onclick="alert('Upload modal ready!')">+ Upload</button>
+            <button class="btn btn-primary" onclick="alert('Upload studio coming soon!')">+ Upload</button>
         </div>
     </header>
 
     <div class="main-container">
         <aside id="sidebar">
-            <a class="nav-item active" onclick="filterCategory('All', this)">🏠 Home</a>
-            <a class="nav-item" onclick="filterCategory('Trending', this)">🔥 Trending</a>
-            <a class="nav-item" onclick="filterCategory('Gaming', this)">🎮 Gaming</a>
-            <a class="nav-item" onclick="filterCategory('Music', this)">🎵 Music</a>
-            <a class="nav-item" onclick="filterCategory('Tech', this)">💻 Tech</a>
-            <hr style="border-color: var(--border-color); margin: 8px 0;">
+            <a class="nav-item active" onclick="resetHome()">🏠 Home</a>
             <a class="nav-item" onclick="openVideoById(1)">🏆 First Video (?id=1)</a>
         </aside>
 
         <main>
-            <div class="categories">
-                <button class="pill active" onclick="filterCategory('All', this)">All</button>
-                <button class="pill" onclick="filterCategory('Tech', this)">Tech & Coding</button>
-                <button class="pill" onclick="filterCategory('Gaming', this)">Gaming</button>
-                <button class="pill" onclick="filterCategory('Music', this)">Music</button>
-                <button class="pill" onclick="filterCategory('Nature', this)">Nature</button>
-            </div>
-
             <div class="video-grid" id="videoGrid"></div>
         </main>
     </div>
@@ -483,19 +454,20 @@
             </div>
             <div class="player-wrapper">
                 <video id="videoPlayer" controls>
-                    <source src="https://googleapis.com" type="video/mp4">
+                    <source src="http://gabriknet.online" type="video/webm">
                     Your browser does not support HTML5 video.
                 </video>
             </div>
             <div class="modal-actions">
                 <div>
-                    <strong id="modalCreator">Creator Name</strong> • <span id="modalViews" style="color: var(--text-secondary);">10K views</span>
+                    <strong id="modalCreator">Creator Name</strong> • <span id="modalViews" style="color: var(--text-secondary);">0 views</span>
                 </div>
                 <div style="display: flex; gap: 10px;">
-                    <button class="btn" id="likeBtn" onclick="toggleLike()">👍 Like (<span id="likeCount">124</span>)</button>
+                    <button class="btn" id="likeBtn" onclick="toggleLike()">👍 Like (<span id="likeCount">1</span>)</button>
                     <button class="btn" id="shareBtn" onclick="copyShareLink()">🔗 Copy Link</button>
                 </div>
             </div>
+            <div class="video-description" id="modalDescription"></div>
         </div>
     </div>
 
@@ -533,66 +505,34 @@
     </footer>
 
     <script>
+        const NAMESPACE = "didovids-official-v1";
+
+        // Single video only (ID #1)
         const videos = [
             {
                 id: 1,
-                title: "Me at the DidoVids Launch (First Video Ever!)",
-                creator: "Daniel",
+                title: "My First Video",
+                creator: "Dido",
                 avatar: "D",
-                views: "0 views",
-                duration: "0:28",
-                category: "Tech",
+                views: 0,
+                date: "First Upload",
+                duration: "0:27",
                 isFirst: true,
-                thumbnail: "http://netview.gabriknet.online/get_still.php?video_id=2a8756068a8dc5d8f052",
-                videoUrl: "http://netview.gabriknet.online/get_video.php?video_id=2a8756068a8dc5d8f052&format=webm"
-            },
-
-            const NAMESPACE = "didovids-live-v1"; // Change this to a unique name for your site
-
-// 1. Fetch current views for all videos when the page loads
-async function loadAllViews() {
-    for (let video of videos) {
-        try {
-            const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${video.id}`);
-            if (res.ok) {
-                const data = await res.json();
-                video.views = data.count || 0;
+                description: "So, this is my first video! I decided to stop being lazy and upload my first video.",
+                thumbnail: "http://gabriknet.online",
+                videoUrl: "http://gabriknet.online"
             }
-        } catch (err) {
-            console.log("Could not load views yet");
-        }
-    }
-    renderVideos(videos);
-}
+        ];
 
-// 2. Add +1 view in the cloud whenever anyone opens a video
-async function incrementView(videoId) {
-    try {
-        const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${videoId}/up`);
-        const data = await res.json();
-        
-        // Update local video object and UI
-        const video = videos.find(v => v.id === videoId);
-        if (video && data.count) {
-            video.views = data.count;
-            document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
-            renderVideos(videos); // Refresh grid count in background
-        }
-    } catch (err) {
-        console.error("Failed to update view count:", err);
-    }
-}
-
-        let currentCategory = 'All';
         let liked = false;
-        let likes = 124;
+        let likes = 1;
 
         function renderVideos(videoList) {
             const grid = document.getElementById('videoGrid');
             grid.innerHTML = '';
 
             if (videoList.length === 0) {
-                grid.innerHTML = '<p style="color: var(--text-secondary);">No videos found matching your criteria.</p>';
+                grid.innerHTML = '<p style="color: var(--text-secondary);">No videos found.</p>';
                 return;
             }
 
@@ -614,7 +554,7 @@ async function incrementView(videoId) {
                         <div class="video-details">
                             <h3>${video.title}</h3>
                             <p>${video.creator}</p>
-                            <p>${video.views}</p>
+                            <p>${video.views.toLocaleString()} views • ${video.date}</p>
                         </div>
                     </div>
                 `;
@@ -622,20 +562,45 @@ async function incrementView(videoId) {
             });
         }
 
-        function filterCategory(category, element) {
-            currentCategory = category;
-            document.querySelectorAll('.pill, .nav-item').forEach(el => el.classList.remove('active'));
-            if (element) element.classList.add('active');
+        // Load real view count from cloud API
+        async function loadAllViews() {
+            await Promise.all(videos.map(async (video) => {
+                try {
+                    const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${video.id}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        video.views = data.count || 0;
+                    }
+                } catch (err) {
+                    console.log("Fetching initial view count...");
+                }
+            }));
             filterVideos();
+        }
+
+        // Increment global view count (+1) across devices and refreshes
+        async function incrementView(videoId) {
+            try {
+                const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${videoId}/up`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const video = videos.find(v => v.id === videoId);
+                    if (video && typeof data.count === 'number') {
+                        video.views = data.count;
+                        document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
+                        filterVideos();
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to update view count:", err);
+            }
         }
 
         function filterVideos() {
             const query = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = videos.filter(video => {
-                const matchesCategory = currentCategory === 'All' || currentCategory === 'Trending' || video.category === currentCategory;
-                const matchesSearch = video.title.toLowerCase().includes(query) || video.creator.toLowerCase().includes(query);
-                return matchesCategory && matchesSearch;
-            });
+            const filtered = videos.filter(video =>
+                video.title.toLowerCase().includes(query) || video.creator.toLowerCase().includes(query)
+            );
             renderVideos(filtered);
         }
 
@@ -665,8 +630,9 @@ async function incrementView(videoId) {
         function openModal(video, updateUrl = true) {
             document.getElementById('modalTitle').textContent = video.title;
             document.getElementById('modalCreator').textContent = video.creator;
-            document.getElementById('modalViews').textContent = video.views;
+            document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
             document.getElementById('modalIdBadge').textContent = `(Video ID: #${video.id})`;
+            document.getElementById('modalDescription').textContent = video.description || '';
             document.title = `${video.title} - DidoVids`;
 
             if (updateUrl) {
@@ -680,6 +646,8 @@ async function incrementView(videoId) {
             player.src = video.videoUrl;
             modal.style.display = 'flex';
             player.play().catch(() => {});
+
+            incrementView(video.id);
         }
 
         function closeModal(updateUrl = true) {
@@ -698,7 +666,8 @@ async function incrementView(videoId) {
 
         function resetHome() {
             closeModal();
-            filterCategory('All', document.querySelector('.pill'));
+            document.getElementById('searchInput').value = '';
+            renderVideos(videos);
         }
 
         function copyShareLink() {
@@ -736,36 +705,15 @@ async function incrementView(videoId) {
             }
         }
 
+        // Initial load
         renderVideos(videos);
+        loadAllViews();
+
         const initialParams = new URLSearchParams(window.location.search);
         const initialVideoId = initialParams.get('id');
         if (initialVideoId) {
             openVideoById(initialVideoId);
         }
-
-        // 1. Inside renderVideos(videoList)
-card.innerHTML = `
-    <div class="thumbnail-container">
-        <img src="${video.thumbnail}" alt="${video.title}">
-        ${firstBadge}
-        <span class="duration">${video.duration}</span>
-    </div>
-    <div class="video-info">
-        <div class="avatar">${video.avatar}</div>
-        <div class="video-details">
-            <h3>${video.title}</h3>
-            <p>${video.creator}</p>
-            <p>${video.views.toLocaleString()} views • ${video.date}</p>
-        </div>
-    </div>
-`;
-
-// 2. Inside openModal(video) & incrementView(videoId)
-document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
-
-        renderVideos(videos);
-loadAllViews(); // Syncs real global counts immediately on page load
-        
     </script>
 </body>
 </html>
