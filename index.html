@@ -537,71 +537,51 @@
             {
                 id: 1,
                 title: "Me at the DidoVids Launch (First Video Ever!)",
-                creator: "DidoFounder",
+                creator: "Daniel",
                 avatar: "D",
-                views: "4.8M views • First Upload",
-                duration: "0:19",
+                views: "0 views",
+                duration: "0:28",
                 category: "Tech",
                 isFirst: true,
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
+                thumbnail: "http://netview.gabriknet.online/get_still.php?video_id=2a8756068a8dc5d8f052",
+                videoUrl: "http://netview.gabriknet.online/get_video.php?video_id=2a8756068a8dc5d8f052&format=webm"
             },
-            {
-                id: 2,
-                title: "Exploring the Rugged Coastline of Newfoundland",
-                creator: "AtlanticWanderer",
-                avatar: "A",
-                views: "89K views • 1 week ago",
-                duration: "18:45",
-                category: "Nature",
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
-            },
-            {
-                id: 3,
-                title: "Midnight Lo-Fi Beats to Study & Relax To",
-                creator: "DidoBeats",
-                avatar: "D",
-                views: "1.2M views • 3 weeks ago",
-                duration: "1:00:00",
-                category: "Music",
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
-            },
-            {
-                id: 4,
-                title: "Top 10 Upcoming Indie Games You Need to Play",
-                creator: "PixelPulse",
-                avatar: "P",
-                views: "320K views • 5 days ago",
-                duration: "14:12",
-                category: "Gaming",
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
-            },
-            {
-                id: 5,
-                title: "2026 Smartphone Camera Blind Test!",
-                creator: "TechVault",
-                avatar: "T",
-                views: "510K views • 4 days ago",
-                duration: "12:08",
-                category: "Tech",
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
-            },
-            {
-                id: 6,
-                title: "Acoustic Guitar Sessions - Live in Studio",
-                creator: "StringTheory",
-                avatar: "S",
-                views: "64K views • 2 weeks ago",
-                duration: "22:30",
-                category: "Music",
-                thumbnail: "https://unsplash.com",
-                videoUrl: "https://googleapis.com"
+
+            const NAMESPACE = "didovids-live-v1"; // Change this to a unique name for your site
+
+// 1. Fetch current views for all videos when the page loads
+async function loadAllViews() {
+    for (let video of videos) {
+        try {
+            const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${video.id}`);
+            if (res.ok) {
+                const data = await res.json();
+                video.views = data.count || 0;
             }
-        ];
+        } catch (err) {
+            console.log("Could not load views yet");
+        }
+    }
+    renderVideos(videos);
+}
+
+// 2. Add +1 view in the cloud whenever anyone opens a video
+async function incrementView(videoId) {
+    try {
+        const res = await fetch(`https://counterapi.dev{NAMESPACE}/video-${videoId}/up`);
+        const data = await res.json();
+        
+        // Update local video object and UI
+        const video = videos.find(v => v.id === videoId);
+        if (video && data.count) {
+            video.views = data.count;
+            document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
+            renderVideos(videos); // Refresh grid count in background
+        }
+    } catch (err) {
+        console.error("Failed to update view count:", err);
+    }
+}
 
         let currentCategory = 'All';
         let liked = false;
@@ -762,6 +742,30 @@
         if (initialVideoId) {
             openVideoById(initialVideoId);
         }
+
+        // 1. Inside renderVideos(videoList)
+card.innerHTML = `
+    <div class="thumbnail-container">
+        <img src="${video.thumbnail}" alt="${video.title}">
+        ${firstBadge}
+        <span class="duration">${video.duration}</span>
+    </div>
+    <div class="video-info">
+        <div class="avatar">${video.avatar}</div>
+        <div class="video-details">
+            <h3>${video.title}</h3>
+            <p>${video.creator}</p>
+            <p>${video.views.toLocaleString()} views • ${video.date}</p>
+        </div>
+    </div>
+`;
+
+// 2. Inside openModal(video) & incrementView(videoId)
+document.getElementById('modalViews').textContent = `${video.views.toLocaleString()} views • ${video.date}`;
+
+        renderVideos(videos);
+loadAllViews(); // Syncs real global counts immediately on page load
+        
     </script>
 </body>
 </html>
